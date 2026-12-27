@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Cambios revisados y auditables
-Todo cambio de infraestructura SHALL pasar por un pull request con validación, escaneo y plan visibles, y el apply MUST ejecutarse solo desde `main` en un ambiente protegido, usando el mismo archivo de plan revisado.
+Todo cambio de infraestructura SHALL pasar por un pull request con validación, escaneo y plan visibles, y el apply MUST ejecutarse solo desde `main`, lanzado a mano y sin aprobación adicional (una sola persona), usando el mismo archivo de plan revisado.
 
 #### Scenario: Pull request con un hallazgo alto
 - **WHEN** el escáner o las políticas detectan un hallazgo bloqueante
