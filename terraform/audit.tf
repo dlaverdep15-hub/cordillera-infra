@@ -45,3 +45,10 @@ resource "google_storage_bucket_iam_member" "sink" {
   role   = "roles/storage.objectCreator"
   member = google_logging_project_sink.storage_access.writer_identity
 }
+
+# El servidor solo lee la auditoría (montaje /auditoria-pipe).
+resource "google_storage_bucket_iam_member" "server_audit" {
+  bucket = google_storage_bucket.audit.name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.server.email}"
+}

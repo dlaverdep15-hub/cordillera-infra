@@ -32,6 +32,7 @@
   loop:
     - /opt/comprobantes
     - /app-pipe
+    - /auditoria-pipe
 
 - name: Instalar el servidor de referencia y el lanzador
   ansible.builtin.copy:
@@ -50,6 +51,7 @@
     mode: "0644"
   loop:
     - app-pipe.service
+    - auditoria-pipe.service
     - comprobantes.service
 
 - name: Habilitar las unidades
@@ -59,5 +61,6 @@
     daemon_reload: true
   loop:
     - app-pipe.service
+    - auditoria-pipe.service
     - comprobantes.service
     - docker.service
