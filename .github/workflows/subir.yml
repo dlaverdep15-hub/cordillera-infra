@@ -1,4 +1,5 @@
 name: subir
+# checkov:skip=CKV_GHA_7:La entrada solo elige la rama pública del portal que se construye
 # Crea el ambiente a demanda: certificados, imagen si falta, plan, políticas, apply y prueba de mTLS.
 on:
   workflow_dispatch:
