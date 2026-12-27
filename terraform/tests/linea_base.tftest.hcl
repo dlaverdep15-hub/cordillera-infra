@@ -47,3 +47,12 @@ run "imagen_por_familia_rechazada" {
   }
   expect_failures = [var.instance_image]
 }
+
+run "tls_mutuo" {
+  command = plan
+
+  assert {
+    condition     = google_network_security_server_tls_policy.mtls.mtls_policy[0].client_validation_mode == "REJECT_INVALID"
+    error_message = "El balanceador debe rechazar clientes sin certificado válido (N2)."
+  }
+}

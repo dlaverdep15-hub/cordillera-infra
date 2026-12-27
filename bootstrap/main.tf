@@ -18,6 +18,7 @@ provider "google" {
 resource "google_project_service" "apis" {
   for_each = toset([
     "artifactregistry.googleapis.com",
+    "certificatemanager.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "compute.googleapis.com",
     "iam.googleapis.com",
@@ -25,6 +26,7 @@ resource "google_project_service" "apis" {
     "iap.googleapis.com",
     "logging.googleapis.com",
     "monitoring.googleapis.com",
+    "networksecurity.googleapis.com",
     "secretmanager.googleapis.com",
     "storage.googleapis.com",
     "sts.googleapis.com",
@@ -57,7 +59,7 @@ resource "google_artifact_registry_repository" "portal" {
 }
 
 resource "google_secret_manager_secret" "tls" {
-  for_each  = toset(["cp-tls-cert", "cp-tls-key", "cp-portal-users", "cp-portal-session-key"])
+  for_each  = toset(["cp-tls-cert", "cp-tls-key", "cp-portal-users", "cp-portal-session-key", "cp-client-ca-cert", "cp-client-cert", "cp-client-key"])
   secret_id = each.key
   replication {
     auto {}

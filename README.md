@@ -27,16 +27,16 @@ Requisitos: proyecto GCP nuevo, `gcloud`, `gh`, Terraform 1.11 o superior.
 4. **Imagen.** La primera vez constrúyela desde tu equipo, porque el workflow `imagen` solo aparece cuando ya está en `main`:
    `cd packer && packer init . && PKR_VAR_project_id=... packer build .`
    (requiere `gcloud auth application-default login` y Ansible). Luego usa el workflow. En ambos casos, actualiza `instance_image` por PR.
-5. **Despliegue.** Al fusionar, `ci` planifica y espera la aprobación del ambiente `test`.
+5. **Despliegue.** A demanda: Actions → `subir`, desde `main`. Fusionar no crea recursos.
 6. **Lock files.** Descarga el artefacto `lock-files` de la primera ejecución y súbelo al repositorio.
 
-Verificación: `curl -k "$(terraform -chdir=terraform output -raw url)/health"`
+Verificación: `subir` comprueba que sin certificado de cliente la conexión se rechaza y que con él `/health` responde 200. El certificado y la llave del cliente de prueba están en los secretos `cp-client-cert` y `cp-client-key`.
 
 ## Trazabilidad
 
 | N | Requisito (OpenSpec) | Recurso | Verificación |
 |---|---|---|---|
-| N1 | acceso-publico: HTTPS única | `lb.tf` | `curl -k https://<ip>/health` |
+| N1 | acceso-publico: HTTPS única | `lb.tf` | workflow `subir` (mTLS) |
 | N2 | acceso-publico: sin exposición | `compute.tf`, `network.tf` | `terraform test`, Conftest |
 | N3 | almacenamiento: 5 años | `storage.tf` | `terraform test`; borrar la VM y leer |
 | N4 | almacenamiento: no borrables | `storage.tf`, `iam.tf` | borrar desde la VM devuelve 403 |
@@ -68,7 +68,7 @@ Es una estimación manual; confírmala con la calculadora de precios antes de en
 
 ## Destrucción
 
-Workflow `destroy` (con aprobación). Si el bucket tiene objetos, en pruebas hay que quitar antes la retención (`gcloud storage buckets update gs://BUCKET --clear-retention-period`) y vaciarlo. Después, `terraform destroy` en `bootstrap/`.
+Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retención sin candado, borra los datos de prueba y destruye el ambiente. Conserva el estado y la federación; imágenes y certificados solo se borran si se marca la casilla.
 
 ## Qué quedó fuera
 

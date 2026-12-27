@@ -53,10 +53,11 @@ resource "google_compute_url_map" "server" {
 }
 
 resource "google_compute_target_https_proxy" "server" {
-  name             = local.name
-  url_map          = google_compute_url_map.server.id
-  ssl_certificates = [google_compute_ssl_certificate.server.id]
-  ssl_policy       = google_compute_ssl_policy.modern.id
+  name              = local.name
+  url_map           = google_compute_url_map.server.id
+  ssl_certificates  = [google_compute_ssl_certificate.server.id]
+  ssl_policy        = google_compute_ssl_policy.modern.id
+  server_tls_policy = google_network_security_server_tls_policy.mtls.id
 }
 
 resource "google_compute_global_forwarding_rule" "https" {

@@ -1,0 +1,74 @@
+name: subir
+# Crea el ambiente a demanda: certificados, imagen si falta, plan, políticas, apply y prueba de mTLS.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arranque:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/arranque.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  plan:
+    needs: [arranque]
+    uses: ./.github/workflows/_plan.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    with:
+      environment: test
+      image: ${{ needs.arranque.outputs.image }}
+
+  apply:
+    needs: [plan]
+    if: needs.plan.outputs.has_changes == 'true'
+    uses: ./.github/workflows/_apply.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: test
+
+  probar:
+    needs: [plan, apply]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.apply.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/gcp
+        with:
+          provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Sin certificado se rechaza, con certificado responde 200
+        run: |
+          umask 077
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          for s in cp-tls-cert cp-client-cert cp-client-key; do
+            gcloud secrets versions access latest --project "$PROJECT_ID" --secret "$s" > "$dir/$s.pem"
+          done
+          ip="$(gcloud compute addresses describe cp-test --global --project "$PROJECT_ID" --format='value(address)')"
+          domain=pipelaverde.platfform.loc
+          call=(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --cacert "$dir/cp-tls-cert.pem" --resolve "$domain:443:$ip" "https://$domain/health")
+          for _ in $(seq 60); do
+            code="$("${call[@]}" --cert "$dir/cp-client-cert.pem" --key "$dir/cp-client-key.pem" || true)"
+            [[ "$code" == "200" ]] && break
+            sleep 20
+          done
+          if [[ "$code" != "200" ]]; then echo "::error::Con certificado respondió $code"; exit 1; fi
+          if "${call[@]}" >/dev/null 2>&1; then echo "::error::Aceptó una conexión sin certificado"; exit 1; fi
+          echo "mTLS verificado. IP: $ip" >> "$GITHUB_STEP_SUMMARY"

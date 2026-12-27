@@ -5,6 +5,9 @@ on:
       environment:
         type: string
         required: true
+      image:
+        type: string
+        default: ""
     outputs:
       has_changes:
         value: ${{ jobs.plan.outputs.has_changes }}
@@ -41,10 +44,14 @@ jobs:
           -backend-config="bucket=${{ env.TF_STATE_BUCKET }}"
       - name: plan
         id: plan
+        env:
+          IMAGE: ${{ inputs.image }}
         run: |
+          extra=()
+          if [[ -n "$IMAGE" ]]; then extra=(-var "instance_image=$IMAGE"); fi
           set +e
           terraform -chdir=terraform plan -input=false -lock=false -detailed-exitcode \
-            -var-file="environments/$ENVIRONMENT.tfvars" -out=tfplan
+            -var-file="environments/$ENVIRONMENT.tfvars" "${extra[@]}" -out=tfplan
           code=$?
           set -e
           [[ $code -eq 1 ]] && exit 1
