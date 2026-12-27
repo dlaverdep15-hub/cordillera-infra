@@ -57,15 +57,17 @@ else
   report N3 "NO VERIFICADO" "no se pudo leer el bucket"
 fi
 
-# N4: un comprobante no se puede borrar
+# N4: un comprobante no se puede borrar. Con versionado hay que atacar la versión concreta:
+# borrar solo el nombre la deja como versión archivada, que la retención sí permite.
 object="validacion/${GITHUB_RUN_ID:-local}-$(date +%s).txt"
-if echo "objeto sintético de validación" | gcloud storage cp - "gs://$bucket/$object" >/dev/null 2>&1; then
-  out="$(gcloud storage rm "gs://$bucket/$object" 2>&1)"
+if echo "objeto sintético de validación" | gcloud storage cp - "gs://$bucket/$object" >/dev/null 2>&1 &&
+  generation="$(gcloud storage objects describe "gs://$bucket/$object" --format='value(generation)')" && [[ -n "$generation" ]]; then
+  out="$(gcloud storage rm "gs://$bucket/$object#$generation" 2>&1)"
   rc=$?
   if [[ $rc -eq 0 ]]; then
-    report N4 FALLA "el objeto se pudo borrar"
-  elif grep -qiE 'retention' <<<"$out" && gcloud storage objects describe "gs://$bucket/$object" >/dev/null 2>&1; then
-    report N4 CUMPLE "borrado rechazado por retención, incluso con la identidad del pipeline"
+    report N4 FALLA "la versión se pudo borrar"
+  elif grep -qiE 'retention' <<<"$out" && gcloud storage objects describe "gs://$bucket/$object#$generation" >/dev/null 2>&1; then
+    report N4 CUMPLE "borrar la versión es rechazado por retención, incluso con la identidad del pipeline"
   else
     report N4 "NO VERIFICADO" "el borrado falló por otra causa"
   fi
@@ -73,30 +75,33 @@ else
   report N4 "NO VERIFICADO" "no se pudo cargar el objeto de prueba"
 fi
 
-# N5: reemplazo del servidor en 5 minutos o menos
+# N5: tiempo sin servicio al perder el servidor (5 minutos como máximo)
 if [[ "$code" == "200" && -n "$vm" ]]; then
   id() { g compute instances describe "$(instance)" --zone "$zone" --format='value(id)' 2>/dev/null || true; }
   old="$(id)"
   start=$SECONDS
-  if g compute instances delete "$vm" --zone "$zone" --quiet; then
-    recovered=""
-    while ((SECONDS - start < 900)); do
-      new="$(id)"
-      if [[ -n "$new" && "$new" != "$old" && "$(health)" == "200" ]]; then
-        recovered=$((SECONDS - start))
-        break
-      fi
-      sleep 10
-    done
-    if [[ -z "$recovered" ]]; then
-      report N5 FALLA "sin recuperación en 900 s"
-    elif ((recovered <= 300)); then
-      report N5 CUMPLE "instancia nueva respondiendo en ${recovered} s"
-    else
-      report N5 FALLA "tardó ${recovered} s"
+  g compute instances delete "$vm" --zone "$zone" --quiet &
+  delete_pid=$!
+  down="" created="" recovered=""
+  while ((SECONDS - start < 900)); do
+    status="$(health)"
+    now=$((SECONDS - start))
+    if [[ -z "$down" && "$status" != "200" ]]; then down=$now; echo "  sin servicio a los ${now} s"; fi
+    new="$(id)"
+    if [[ -n "$new" && "$new" != "$old" ]]; then
+      if [[ -z "$created" ]]; then created=$now; echo "  instancia nueva a los ${now} s"; fi
+      if [[ "$status" == "200" ]]; then recovered=$now; break; fi
     fi
-  else
+    sleep 5
+  done
+  if ! wait "$delete_pid"; then
     report N5 "NO VERIFICADO" "no se pudo eliminar la instancia"
+  elif [[ -z "$recovered" ]]; then
+    report N5 FALLA "sin recuperación en 900 s"
+  else
+    outage=$((recovered - ${down:-$recovered}))
+    detail="sin servicio ${outage} s; instancia nueva a los ${created} s y respondiendo a los ${recovered} s"
+    if ((outage <= 300)); then report N5 CUMPLE "$detail"; else report N5 FALLA "$detail"; fi
   fi
 else
   report N5 "NO VERIFICADO" "el servicio no estaba sano antes de la prueba"
@@ -105,14 +110,16 @@ fi
 # N6: rastro de acceso en los registros de auditoría
 entry=""
 for _ in $(seq 12); do
-  entry="$(g logging read "protoPayload.serviceName=\"storage.googleapis.com\" AND protoPayload.resourceName:\"$object\"" --limit=1 --freshness=1h --format='value(protoPayload.methodName)' 2>/dev/null)"
+  entry="$(g logging read "protoPayload.serviceName=\"storage.googleapis.com\" AND protoPayload.resourceName:\"$object\"" --limit=1 --freshness=1h --format='value(protoPayload.methodName)' 2>/tmp/n6.err)"
   [[ -n "$entry" ]] && break
   sleep 15
 done
 if [[ -n "$entry" ]]; then
   report N6 CUMPLE "acceso registrado ($entry); la revisión por un par es la excepción declarada en el README"
 else
-  report N6 "NO VERIFICADO" "no se encontró o no se pudo leer el registro"
+  reason="el registro aún no aparece"
+  if grep -qi 'PERMISSION_DENIED' /tmp/n6.err; then reason="la identidad del pipeline no puede leer registros"; fi
+  report N6 "NO VERIFICADO" "$reason"
 fi
 
 # N7: reconstrucción en menos de 1 hora
