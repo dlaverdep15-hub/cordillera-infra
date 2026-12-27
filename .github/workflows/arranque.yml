@@ -58,7 +58,10 @@ jobs:
           terraform -chdir=bootstrap apply -input=false -auto-approve -var create_ci_identities=false
       - name: Cuenta de servicio de Logging (destino de auditoría)
         # En un proyecto nuevo no existe hasta que se pide y el apply le da permisos.
-        run: gcloud beta services identity create --service=logging.googleapis.com --project "$PROJECT_ID" --quiet
+        run: |
+          curl -sS --fail-with-body -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H 'Content-Length: 0' \
+            "https://serviceusage.googleapis.com/v1beta1/projects/$PROJECT_ID/services/logging.googleapis.com:generateServiceIdentity"
+          sleep 30
       - name: Certificado autofirmado (crea si falta y valida)
         run: |
           bash bootstrap/certificado.sh
