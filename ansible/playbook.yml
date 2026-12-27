@@ -1,0 +1,6 @@
+---
+- name: Construir la imagen del servidor de comprobantes
+  hosts: all
+  become: true
+  roles:
+    - server

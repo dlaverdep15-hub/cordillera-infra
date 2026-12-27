@@ -1,0 +1,26 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    uses: ./.github/workflows/_quality.yml
+
+  security:
+    uses: ./.github/workflows/_security.yml
+
+  plan:
+    needs: [quality, security]
+    uses: ./.github/workflows/_plan.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    with:
+      environment: test

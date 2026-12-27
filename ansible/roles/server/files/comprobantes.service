@@ -1,0 +1,12 @@
+[Unit]
+Description=Servicio de comprobantes (HTTP 8080)
+After=network-online.target docker.service app-pipe.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/comprobantes/start.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

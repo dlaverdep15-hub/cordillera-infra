@@ -1,0 +1,13 @@
+[Unit]
+Description=Montaje de solo lectura del bucket de comprobantes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/comprobantes/mount.sh receipts-bucket /app-pipe
+ExecStop=/bin/fusermount -u /app-pipe
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
