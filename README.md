@@ -29,7 +29,7 @@ Al terminar, `subir` ejecuta `validar`, que publica una tabla N1 a N8 (también 
 ## Gobierno de cambios
 
 - **Control definido:** nada llega a `main` sin pull request, comprobaciones en verde (especificación, calidad, seguridad y plan) y una aprobación de otra persona.
-- **Despliegue:** fusionar no crea recursos; `subir` se lanza a mano desde `main` y `destruir` exige escribir la confirmación.
+- **Despliegue:** fusionar no crea recursos; `subir` se lanza a mano desde `main` y `destruir` exige escribir la confirmación. No hay aprobación por ambiente: quien aprobaría es quien lanza. En un equipo se activa con un ambiente protegido.
 - **Excepción declarada:** este caso lo desarrolla una sola persona, así que no existe un segundo revisor. El administrador fusiona omitiendo la aprobación; el pull request, las comprobaciones y el historial quedan como rastro. N6 se cumple en auditoría, **no** en revisión por un par.
 - **Cómo se cierra en un equipo:** agregar un segundo revisor, activar la regla también para administradores y exigir aprobadores en los ambientes de GitHub.
 
