@@ -8,6 +8,9 @@ on:
       image:
         type: string
         default: ""
+      app_image:
+        type: string
+        default: ""
     outputs:
       has_changes:
         value: ${{ jobs.plan.outputs.has_changes }}
@@ -46,9 +49,11 @@ jobs:
         id: plan
         env:
           IMAGE: ${{ inputs.image }}
+          APP_IMAGE: ${{ inputs.app_image }}
         run: |
           extra=()
-          if [[ -n "$IMAGE" ]]; then extra=(-var "instance_image=$IMAGE"); fi
+          if [[ -n "$IMAGE" ]]; then extra+=(-var "instance_image=$IMAGE"); fi
+          if [[ -n "$APP_IMAGE" ]]; then extra+=(-var "app_image=$APP_IMAGE"); fi
           set +e
           terraform -chdir=terraform plan -input=false -lock=false -detailed-exitcode \
             -var-file="environments/$ENVIRONMENT.tfvars" "${extra[@]}" -out=tfplan

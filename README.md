@@ -85,3 +85,9 @@ La especificación, el código y esta documentación se generaron con Claude (An
 | Dominio `pipelaverde.platfform.loc` | `005/specs/certificado` | `bootstrap/certificado.sh`, `bootstrap/validar-certificado.sh` |
 | Montaje `/auditoria-pipe` (solo lectura) | `005/specs/montajes` | `ansible/roles/server/`, `terraform/audit.tf` |
 | Checkov, Trivy, KICS y secretos, con bloqueo | `005/specs/escaneo-seguridad` | `.github/workflows/_security.yml` |
+
+## Probar desde un navegador
+
+`subir` publica `https://<ip>.nip.io` (certificado de Google) y deja la URL en el resumen de la ejecución. Usuario `demo`; la contraseña se lee con `gcloud secrets versions access latest --secret cp-portal-demo-password`.
+
+`pipelaverde.platfform.loc` es la entrada entre sistemas: `.loc` no es un dominio público y exige certificado de cliente.
