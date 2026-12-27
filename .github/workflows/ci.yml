@@ -17,6 +17,7 @@ jobs:
   plan:
     needs: [quality, security]
     uses: ./.github/workflows/_plan.yml
+    secrets: inherit
     permissions:
       contents: read
       id-token: write
@@ -28,6 +29,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.has_changes == 'true'
     needs: [plan]
     uses: ./.github/workflows/_apply.yml
+    secrets: inherit
     permissions:
       contents: read
       id-token: write
