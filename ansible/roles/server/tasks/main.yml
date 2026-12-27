@@ -1,0 +1,63 @@
+---
+- name: Descargar la llave del repositorio de gcsfuse
+  ansible.builtin.get_url:
+    url: https://packages.cloud.google.com/apt/doc/apt-key.gpg
+    dest: "{{ server_gcsfuse_keyring }}"
+    mode: "0644"
+
+- name: Agregar el repositorio de gcsfuse
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [signed-by={{ server_gcsfuse_keyring }}]
+      https://packages.cloud.google.com/apt gcsfuse-{{ ansible_distribution_release }} main
+    filename: gcsfuse
+
+- name: Instalar paquetes
+  ansible.builtin.apt:
+    name: [gcsfuse, docker.io, python3, curl]
+    state: present
+    update_cache: true
+
+- name: Crear el usuario del servicio
+  ansible.builtin.user:
+    name: comprobantes
+    system: true
+    shell: /usr/sbin/nologin
+
+- name: Crear directorios
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/comprobantes
+    - /app-pipe
+
+- name: Instalar el servidor de referencia y el lanzador
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/opt/comprobantes/{{ item.src }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: health_server.py, mode: "0644" }
+    - { src: start.sh, mode: "0755" }
+    - { src: mount.sh, mode: "0755" }
+
+- name: Instalar las unidades systemd
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - app-pipe.service
+    - comprobantes.service
+
+- name: Habilitar las unidades
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    daemon_reload: true
+  loop:
+    - app-pipe.service
+    - comprobantes.service
+    - docker.service
