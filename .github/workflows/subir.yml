@@ -50,7 +50,8 @@ jobs:
           # Las etiquetas son inmutables: si ya se publicó ese commit, se reutiliza.
           if ! docker pull "$tag" >/dev/null 2>&1; then
             docker build -t "$tag" portal
-            docker push "$tag"
+            # Otro pipeline pudo publicar el mismo commit entre la consulta y el push.
+            docker push "$tag" || docker pull "$tag"
           fi
           echo "image=$(docker inspect --format='{{index .RepoDigests 0}}' "$tag")" >> "$GITHUB_OUTPUT"
 

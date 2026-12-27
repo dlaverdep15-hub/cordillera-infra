@@ -19,7 +19,6 @@ permissions:
 jobs:
   destruir:
     runs-on: ubuntu-24.04
-    environment: test
     timeout-minutes: 60
     concurrency:
       group: tf-test
