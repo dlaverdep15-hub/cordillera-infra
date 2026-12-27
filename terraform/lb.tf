@@ -1,9 +1,13 @@
 data "google_secret_manager_secret_version" "tls_cert" {
+  # Falso positivo: es el nombre del secreto, no su valor.
+  # kics-scan ignore-line
   secret = "cp-tls-cert"
 }
 
 # Efímero: la llave privada no queda en el plan ni en el estado.
 ephemeral "google_secret_manager_secret_version" "tls_key" {
+  # Falso positivo: es el nombre del secreto, no su valor.
+  # kics-scan ignore-line
   secret = "cp-tls-key" #checkov:skip=CKV_SECRET_6:Es el nombre del secreto, no su valor
 }
 
