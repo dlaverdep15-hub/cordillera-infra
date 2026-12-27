@@ -51,15 +51,8 @@ jobs:
           printf 'import {\n  to = google_storage_bucket.state\n  id = "%s"\n}\n' "$TF_STATE_BUCKET" > bootstrap/ci_import.tf
           terraform -chdir=bootstrap init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="prefix=cordillera/bootstrap"
           terraform -chdir=bootstrap apply -input=false -auto-approve -var create_ci_identities=false
-      - name: Certificado autofirmado
-        run: |
-          if [[ -z "$(gcloud secrets versions list cp-tls-key --project "$PROJECT_ID" --format='value(name)')" ]]; then
-            bash bootstrap/certificado.sh
-          fi
-          # Falso positivo: es el nombre del secreto, no su valor.
-          # kics-scan ignore-line
-          gcloud secrets versions access latest --secret=cp-tls-cert --project "$PROJECT_ID" > "$RUNNER_TEMP/cert.pem"
-          bash bootstrap/validar-certificado.sh "$RUNNER_TEMP/cert.pem"
+      - name: Certificado autofirmado (crea si falta y valida)
+        run: bash bootstrap/certificado.sh
 
   imagen:
     needs: proyecto
