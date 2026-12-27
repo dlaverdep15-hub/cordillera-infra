@@ -29,6 +29,7 @@ resource "google_storage_bucket" "audit" {
 }
 
 resource "google_logging_project_sink" "storage_access" {
+  #checkov:skip=CKV2_GCP_4:El candado es irreversible; en pruebas queda en false (var.lock_retention)
   name                   = "${local.name}-accesos-storage"
   destination            = "storage.googleapis.com/${google_storage_bucket.audit.name}"
   unique_writer_identity = true
