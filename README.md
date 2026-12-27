@@ -55,9 +55,9 @@ Ver `openspec/changes/001-linea-base/design.md` (S1 a S5).
 | Concepto | USD |
 |---|---|
 | Regla de reenvío del balanceador | ~18 |
-| VM E2 2 vCPU / 4 GB | ~40 |
+| 2 VM E2 2 vCPU / 4 GB | ~80 |
 | Disco, almacenamiento, logs, secretos, registro | 5 a 20 |
-| **Total** | **~63 a 78** (límite: 150) |
+| **Total** | **~103 a 118** (límite: 150) |
 
 Es una estimación manual; confírmala con la calculadora de precios antes de entregar.
 

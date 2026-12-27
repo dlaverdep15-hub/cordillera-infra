@@ -56,7 +56,7 @@ resource "google_compute_instance_group_manager" "server" {
   name               = local.name
   zone               = var.zone
   base_instance_name = local.name
-  target_size        = 1
+  target_size        = 2
 
   version {
     instance_template = google_compute_instance_template.server.id
