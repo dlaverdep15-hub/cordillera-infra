@@ -64,7 +64,7 @@ Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retenció
 
 ## Evidencia del plan
 
-PLANLINK
+[Ejecución del pipeline con el plan exitoso](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52047806488).
 
 ## Iteraciones
 
