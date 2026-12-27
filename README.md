@@ -77,3 +77,11 @@ Archivado a clase económica y registro de accesos (iteración 2); multizona; do
 ## Declaración de uso de IA
 
 La especificación, el código y esta documentación se generaron con Claude (Anthropic) a partir de las decisiones del autor. El autor debe revisar, ejecutar y poder explicar cada línea.
+
+## Requisitos adicionales (cambio 005)
+
+| Requisito | Especificación | Código |
+|---|---|---|
+| Dominio `pipelaverde.platfform.loc` | `005/specs/certificado` | `bootstrap/certificado.sh`, `bootstrap/validar-certificado.sh` |
+| Montaje `/auditoria-pipe` (solo lectura) | `005/specs/montajes` | `ansible/roles/server/`, `terraform/audit.tf` |
+| Checkov, Trivy, KICS y secretos, con bloqueo | `005/specs/escaneo-seguridad` | `.github/workflows/_security.yml` |
