@@ -13,19 +13,19 @@ locals {
   grantable = ["roles/logging.logWriter", "roles/monitoring.metricWriter"]
 
   project_roles = {
-    plan-compute     = { sa = "plan", role = "roles/compute.viewer" }
-    plan-buckets     = { sa = "plan", role = "roles/storage.bucketViewer" }
-    plan-sa          = { sa = "plan", role = "roles/iam.serviceAccountViewer" }
-    plan-registry    = { sa = "plan", role = "roles/artifactregistry.reader" }
-    plan-iam         = { sa = "plan", role = "roles/iam.securityReviewer" }
-    apply-compute    = { sa = "apply", role = "roles/compute.admin" }
-    apply-storage    = { sa = "apply", role = "roles/storage.admin" }
-    apply-sa         = { sa = "apply", role = "roles/iam.serviceAccountAdmin" }
-    apply-actas      = { sa = "apply", role = "roles/iam.serviceAccountUser" }
-    apply-registry   = { sa = "apply", role = "roles/artifactregistry.admin" }
-    image-compute    = { sa = "image", role = "roles/compute.instanceAdmin.v1" }
-    image-actas      = { sa = "image", role = "roles/iam.serviceAccountUser" }
-    image-iap        = { sa = "image", role = "roles/iap.tunnelResourceAccessor" }
+    plan-compute   = { sa = "plan", role = "roles/compute.viewer" }
+    plan-buckets   = { sa = "plan", role = "roles/storage.bucketViewer" }
+    plan-sa        = { sa = "plan", role = "roles/iam.serviceAccountViewer" }
+    plan-registry  = { sa = "plan", role = "roles/artifactregistry.reader" }
+    plan-iam       = { sa = "plan", role = "roles/iam.securityReviewer" }
+    apply-compute  = { sa = "apply", role = "roles/compute.admin" }
+    apply-storage  = { sa = "apply", role = "roles/storage.admin" }
+    apply-sa       = { sa = "apply", role = "roles/iam.serviceAccountAdmin" }
+    apply-actas    = { sa = "apply", role = "roles/iam.serviceAccountUser" }
+    apply-registry = { sa = "apply", role = "roles/artifactregistry.admin" }
+    image-compute  = { sa = "image", role = "roles/compute.instanceAdmin.v1" }
+    image-actas    = { sa = "image", role = "roles/iam.serviceAccountUser" }
+    image-iap      = { sa = "image", role = "roles/iap.tunnelResourceAccessor" }
   }
 }
 
@@ -44,7 +44,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github"
   attribute_mapping = {
-    "google.subject"       = "assertion.sub"
+    "google.subject" = "assertion.sub"
   }
   attribute_condition = "assertion.sub in ['${join("','", [for s in local.subjects : s.sub])}']"
   oidc {
