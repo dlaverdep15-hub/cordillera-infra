@@ -48,6 +48,15 @@ variable "tls_secret_version" {
   default     = 1
 }
 
+variable "archive_after_days" {
+  type    = number
+  default = 90
+}
+variable "audit_retention_seconds" {
+  type    = number
+  default = 31536000 # 1 año
+}
+
 locals {
   name = "cp-${var.env}"
   labels = {
