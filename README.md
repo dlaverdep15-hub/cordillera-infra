@@ -17,6 +17,8 @@ Empresa y datos ficticios. Especificación en `openspec/`, diagrama en `docs/arq
 
 Requisitos: proyecto GCP nuevo, `gcloud`, `gh`, Terraform 1.11 o superior.
 
+**Atajo (pasos 1 a 3):** `PROJECT_ID=... BILLING_ACCOUNT=... bash bootstrap/arranque.sh`. Los ambientes y la protección de `main` ya están configurados en GitHub. A mano:
+
 1. **Arranque.** Obtén el prefijo OIDC de cada repositorio:
    `gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix`
    Luego, en `bootstrap/`: `terraform init && terraform apply -var project_id=... -var infra_sub_prefix=... -var portal_sub_prefix=...`

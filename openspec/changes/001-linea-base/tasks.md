@@ -3,6 +3,8 @@
 - [ ] 1.1 Bootstrap: APIs, bucket de estado, federación OIDC, identidades, registro de artefactos. Verificar: `terraform apply` en `bootstrap/` termina sin errores.
 - [ ] 1.2 Script de certificado hacia Secret Manager. Verificar: existen dos secretos con una versión cada uno.
 
+- [ ] 1.3 Script único de arranque. Verificar: ejecutarlo dos veces sin errores.
+
 ## 2. Imagen del servidor
 
 - [x] 2.1 Rol Ansible con servidor nativo `/health`, FUSE de solo lectura y soporte opcional de contenedor. Verificar: `ansible-lint` sin errores.
