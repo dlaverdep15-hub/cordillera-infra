@@ -56,6 +56,9 @@ jobs:
           printf 'import {\n  to = google_storage_bucket.state\n  id = "%s"\n}\n' "$TF_STATE_BUCKET" > bootstrap/ci_import.tf
           terraform -chdir=bootstrap init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="prefix=cordillera/bootstrap"
           terraform -chdir=bootstrap apply -input=false -auto-approve -var create_ci_identities=false
+      - name: Cuenta de servicio de Logging (destino de auditoría)
+        # En un proyecto nuevo no existe hasta que se pide y el apply le da permisos.
+        run: gcloud beta services identity create --service=logging.googleapis.com --project "$PROJECT_ID" --quiet
       - name: Certificado autofirmado (crea si falta y valida)
         run: |
           bash bootstrap/certificado.sh
