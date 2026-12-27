@@ -15,33 +15,25 @@ Empresa y datos ficticios. Especificación en `openspec/`, diagrama en `docs/arq
 
 ## Cómo ejecutarlo
 
-Requisitos: proyecto GCP nuevo, `gcloud`, `gh`, Terraform 1.11 o superior.
+Todo corre en GitHub Actions; no hace falta clonar nada.
 
-**Atajo (pasos 1 a 3):** `PROJECT_ID=... BILLING_ACCOUNT=... bash bootstrap/arranque.sh`. Los ambientes y la protección de `main` ya están configurados en GitHub. A mano:
+1. Una vez: federación OIDC y los secretos `WIF_PROVIDER` y `WIF_SERVICE_ACCOUNT` en el repositorio.
+2. Cada pull request valida la especificación, revisa calidad y seguridad, y publica el plan.
+3. Actions → `subir`, desde `main`: prepara APIs, estado y certificados, construye la imagen si falta, aplica y prueba. Fusionar no crea recursos.
 
-1. **Arranque.** Obtén el prefijo OIDC de cada repositorio:
-   `gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix`
-   Luego, en `bootstrap/`: `terraform init && terraform apply -var project_id=... -var infra_sub_prefix=... -var portal_sub_prefix=...`
-2. **Certificado.** `PROJECT_ID=... bash bootstrap/certificado.sh`
-3. **GitHub.** Variables del repositorio: `GCP_PROJECT_ID`, `WIF_PROVIDER`, `TF_STATE_BUCKET`, `SA_PLAN`, `SA_APPLY`, `SA_IMAGE` (son las salidas del arranque). Ambientes `test` (con revisor obligatorio) e `image`, ambos limitados a `main`. Protege `main`: PR obligatorio con una aprobación.
-4. **Imagen.** La primera vez constrúyela desde tu equipo, porque el workflow `imagen` solo aparece cuando ya está en `main`:
-   `cd packer && packer init . && PKR_VAR_project_id=... packer build .`
-   (requiere `gcloud auth application-default login` y Ansible). Luego usa el workflow. En ambos casos, actualiza `instance_image` por PR.
-5. **Despliegue.** A demanda: Actions → `subir`, desde `main`. Fusionar no crea recursos.
-6. **Lock files.** Descarga el artefacto `lock-files` de la primera ejecución y súbelo al repositorio.
+Verificación: `subir` comprueba que sin certificado de cliente la conexión se rechaza, que con él `/health` responde 200 y que la entrada web responde. El certificado y la llave del cliente de prueba están en los secretos `cp-client-cert` y `cp-client-key`.
 
-Verificación: `subir` comprueba que sin certificado de cliente la conexión se rechaza y que con él `/health` responde 200. El certificado y la llave del cliente de prueba están en los secretos `cp-client-cert` y `cp-client-key`.
 
 ## Trazabilidad
 
 | N | Requisito (OpenSpec) | Recurso | Verificación |
 |---|---|---|---|
-| N1 | acceso-publico: HTTPS única | `lb.tf` | workflow `subir` (mTLS) |
+| N1 | acceso-publico: HTTPS única | `lb.tf`, `navegador.tf` | workflow `subir` |
 | N2 | acceso-publico: sin exposición | `compute.tf`, `network.tf` | `terraform test`, Conftest |
-| N3 | almacenamiento: 5 años | `storage.tf` | `terraform test`; borrar la VM y leer |
+| N3 | almacenamiento: 5 años y Coldline a los 90 días | `storage.tf` | `terraform test`; borrar la VM y leer |
 | N4 | almacenamiento: no borrables | `storage.tf`, `iam.tf` | borrar desde la VM devuelve 403 |
 | N5 | computo: reemplazo ≤ 5 min | MIG en `compute.tf` | borrar la instancia y cronometrar |
-| N6 | entrega: revisión y auditoría | workflows, ambiente protegido | historial de PR y ejecuciones |
+| N6 | entrega: revisión y auditoría; todo acceso registrado | workflows, `audit.tf`, protección de `main` | historial de PR; registro de un acceso |
 | N7 | entrega: reconstrucción < 1 h | bootstrap + pipeline | ensayo cronometrado |
 | N8 | control-costo | etiquetas, tamaños | estimación, Conftest |
 
@@ -70,24 +62,27 @@ Es una estimación manual; confírmala con la calculadora de precios antes de en
 
 Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retención sin candado, borra los datos de prueba y destruye el ambiente. Conserva el estado y la federación; imágenes y certificados solo se borran si se marca la casilla.
 
-## Qué quedó fuera
+## Evidencia del plan
 
-Archivado a clase económica y registro de accesos (iteración 2); multizona; dominio y certificado gestionado; WAF; CMEK; Infracost.
+PLANLINK
+
+## Iteraciones
+
+- Iteración 1, línea base: cambio `001-linea-base`.
+- Iteración 2, ciclo de vida a los 90 días y registro de accesos: cambio `002-archivado-y-auditoria`, con su especificación confirmada antes del código.
+
+## Qué quedó fuera o sin verificar
+
+- El ambiente no se ha desplegado: las tareas que exigen la VM siguen sin marcar en `openspec/`.
+- Las dos iteraciones se entregan en un solo pull request.
+- El pipeline usa una sola cuenta de servicio para plan y aplicación.
+- Multizona, WAF, CMEK, estimación de costo en el PR (Infracost) y drift programado.
 
 ## Declaración de uso de IA
 
-La especificación, el código y esta documentación se generaron con Claude (Anthropic) a partir de las decisiones del autor. El autor debe revisar, ejecutar y poder explicar cada línea.
+Herramienta: Claude (Anthropic).
 
-## Requisitos adicionales (cambio 005)
-
-| Requisito | Especificación | Código |
-|---|---|---|
-| Dominio `pipelaverde.platfform.loc` | `005/specs/certificado` | `bootstrap/certificado.sh`, `bootstrap/validar-certificado.sh` |
-| Montaje `/auditoria-pipe` (solo lectura) | `005/specs/montajes` | `ansible/roles/server/`, `terraform/audit.tf` |
-| Checkov, Trivy, KICS y secretos, con bloqueo | `005/specs/escaneo-seguridad` | `.github/workflows/_security.yml` |
-
-## Probar desde un navegador
-
-`subir` publica `https://<ip>.nip.io` (certificado de Google) y deja la URL en el resumen de la ejecución. Usuario `demo`; la contraseña se lee con `gcloud secrets versions access latest --secret cp-portal-demo-password`.
-
-`pipelaverde.platfform.loc` es la entrada entre sistemas: `.loc` no es un dominio público y exige certificado de cliente.
+- Generó la especificación, el código, los pipelines y la documentación a partir de las necesidades y decisiones del autor.
+- Corrigió los fallos que mostraron las ejecuciones: formato, shellcheck, hallazgos de los escáneres y permisos.
+- El autor ejecutó en Cloud Shell la federación y los permisos, y decidió usar una sola identidad para los cuatro repositorios.
+- Correcciones manuales del autor sobre el código: ninguna registrada hasta ahora.
