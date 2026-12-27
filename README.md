@@ -1,0 +1,75 @@
+# Cordillera Pagos: infraestructura del servicio de comprobantes
+
+Empresa y datos ficticios. Especificación en `openspec/`, diagrama en `docs/arquitectura.md`.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `openspec/` | Propuesta, requisitos, diseño y tareas (SDD con OpenSpec) |
+| `bootstrap/` | Estado remoto, identidades OIDC, registro, red de construcción |
+| `terraform/` | Ambiente (un `.tfvars` y un `.backend.hcl` por ambiente) |
+| `packer/`, `ansible/` | Imagen dorada del servidor |
+| `policy/` | Políticas Conftest sobre el plan |
+| `.github/workflows/` | `ci.yml` llama a `_quality`, `_security`, `_plan` y `_apply` |
+
+## Cómo ejecutarlo
+
+Requisitos: proyecto GCP nuevo, `gcloud`, `gh`, Terraform 1.11 o superior.
+
+1. **Arranque.** Obtén el prefijo OIDC de cada repositorio:
+   `gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix`
+   Luego, en `bootstrap/`: `terraform init && terraform apply -var project_id=... -var infra_sub_prefix=... -var portal_sub_prefix=...`
+2. **Certificado.** `PROJECT_ID=... bash bootstrap/certificado.sh`
+3. **GitHub.** Variables del repositorio: `GCP_PROJECT_ID`, `WIF_PROVIDER`, `TF_STATE_BUCKET`, `SA_PLAN`, `SA_APPLY`, `SA_IMAGE` (son las salidas del arranque). Ambientes `test` (con revisor obligatorio) e `image`, ambos limitados a `main`. Protege `main`: PR obligatorio con una aprobación.
+4. **Imagen.** Ejecuta el workflow `imagen` y actualiza `instance_image` por PR.
+5. **Despliegue.** Al fusionar, `ci` planifica y espera la aprobación del ambiente `test`.
+6. **Lock files.** Descarga el artefacto `lock-files` de la primera ejecución y súbelo al repositorio.
+
+Verificación: `curl -k "$(terraform -chdir=terraform output -raw url)/health"`
+
+## Trazabilidad
+
+| N | Requisito (OpenSpec) | Recurso | Verificación |
+|---|---|---|---|
+| N1 | acceso-publico: HTTPS única | `lb.tf` | `curl -k https://<ip>/health` |
+| N2 | acceso-publico: sin exposición | `compute.tf`, `network.tf` | `terraform test`, Conftest |
+| N3 | almacenamiento: 5 años | `storage.tf` | `terraform test`; borrar la VM y leer |
+| N4 | almacenamiento: no borrables | `storage.tf`, `iam.tf` | borrar desde la VM devuelve 403 |
+| N5 | computo: reemplazo ≤ 5 min | MIG en `compute.tf` | borrar la instancia y cronometrar |
+| N6 | entrega: revisión y auditoría | workflows, ambiente protegido | historial de PR y ejecuciones |
+| N7 | entrega: reconstrucción < 1 h | bootstrap + pipeline | ensayo cronometrado |
+| N8 | control-costo | etiquetas, tamaños | estimación, Conftest |
+
+## Supuestos
+
+Ver `openspec/changes/001-linea-base/design.md` (S1 a S5).
+
+## Costo mensual estimado (us-central1)
+
+| Concepto | USD |
+|---|---|
+| Regla de reenvío del balanceador | ~18 |
+| VM E2 2 vCPU / 4 GB | ~40 |
+| Disco, almacenamiento, logs, secretos, registro | 5 a 20 |
+| **Total** | **~63 a 78** (límite: 150) |
+
+Es una estimación manual; confírmala con la calculadora de precios antes de entregar.
+
+## Decisiones que conviene conocer
+
+- **Contenedor opcional.** El proveedor no soporta contenedores: por defecto el servicio es un proceso nativo (`app_image = ""`). La imagen del portal es un extra para simular funcionamiento.
+- **FUSE solo lectura.** `/app-pipe` se monta en lectura; las cargas van por la API porque FUSE no escribe en buckets con retención.
+- **Retención sin candado** en pruebas (`lock_retention = false`), porque el candado es irreversible.
+
+## Destrucción
+
+Workflow `destroy` (con aprobación). Si el bucket tiene objetos, en pruebas hay que quitar antes la retención (`gcloud storage buckets update gs://BUCKET --clear-retention-period`) y vaciarlo. Después, `terraform destroy` en `bootstrap/`.
+
+## Qué quedó fuera
+
+Archivado a clase económica y registro de accesos (iteración 2); multizona; dominio y certificado gestionado; WAF; CMEK; Infracost.
+
+## Declaración de uso de IA
+
+La especificación, el código y esta documentación se generaron con Claude (Anthropic) a partir de las decisiones del autor. El autor debe revisar, ejecutar y poder explicar cada línea.
