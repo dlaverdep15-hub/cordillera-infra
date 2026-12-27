@@ -102,3 +102,11 @@ resource "google_artifact_registry_repository_iam_member" "portal_push" {
   role       = "roles/artifactregistry.writer"
   member     = "serviceAccount:${google_service_account.ci["portal"].email}"
 }
+
+# apply administra quién lee los secretos del portal, y ningún otro.
+resource "google_secret_manager_secret_iam_member" "portal_admin" {
+  for_each  = toset(["cp-portal-users", "cp-portal-session-key"])
+  secret_id = google_secret_manager_secret.tls[each.key].id
+  role      = "roles/secretmanager.admin"
+  member    = "serviceAccount:${google_service_account.ci["apply"].email}"
+}

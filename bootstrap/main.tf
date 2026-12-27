@@ -57,7 +57,7 @@ resource "google_artifact_registry_repository" "portal" {
 }
 
 resource "google_secret_manager_secret" "tls" {
-  for_each  = toset(["cp-tls-cert", "cp-tls-key"])
+  for_each  = toset(["cp-tls-cert", "cp-tls-key", "cp-portal-users", "cp-portal-session-key"])
   secret_id = each.key
   replication {
     auto {}
