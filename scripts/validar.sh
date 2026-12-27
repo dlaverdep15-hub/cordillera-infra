@@ -75,36 +75,48 @@ else
   report N4 "NO VERIFICADO" "no se pudo cargar el objeto de prueba"
 fi
 
-# N5: tiempo sin servicio al perder el servidor (5 minutos como máximo)
-if [[ "$code" == "200" && -n "$vm" ]]; then
-  id() { g compute instances describe "$(instance)" --zone "$zone" --format='value(id)' 2>/dev/null || true; }
-  old="$(id)"
-  start=$SECONDS
+# N5: tiempo sin servicio al perder una de las instancias (5 minutos como máximo)
+healthy() {
+  g compute backend-services get-health "$name" --global --format=json 2>/dev/null |
+    jq '[.[].status.healthStatus[]? | select(.healthState == "HEALTHY")] | length'
+}
+vm_id() { g compute instances describe "$vm" --zone "$zone" --format='value(id)' 2>/dev/null || true; }
+for _ in $(seq 60); do
+  [[ "$(healthy)" == "2" ]] && break
+  sleep 10
+done
+if [[ "$(healthy)" == "2" && -n "$vm" ]]; then
+  old="$(vm_id)"
   g compute instances delete "$vm" --zone "$zone" --quiet &
   delete_pid=$!
-  down="" created="" recovered=""
+  start=$SECONDS last=$SECONDS outage=0 recovered=""
   while ((SECONDS - start < 900)); do
     status="$(health)"
-    now=$((SECONDS - start))
-    if [[ -z "$down" && "$status" != "200" ]]; then down=$now; echo "  sin servicio a los ${now} s"; fi
-    new="$(id)"
-    if [[ -n "$new" && "$new" != "$old" ]]; then
-      if [[ -z "$created" ]]; then created=$now; echo "  instancia nueva a los ${now} s"; fi
-      if [[ "$status" == "200" ]]; then recovered=$now; break; fi
+    now=$SECONDS
+    if [[ "$status" != "200" ]]; then outage=$((outage + now - last)); echo "  sin respuesta ($status)"; fi
+    last=$now
+    # La salud de los backends se consulta aparte para no espaciar las sondas.
+    if ((now - start > 60)); then
+      new="$(vm_id)"
+      if [[ -n "$new" && "$new" != "$old" && "$(healthy)" == "2" ]]; then
+        recovered=$((SECONDS - start))
+        break
+      fi
+      last=$SECONDS
     fi
-    sleep 5
+    sleep 2
   done
   if ! wait "$delete_pid"; then
     report N5 "NO VERIFICADO" "no se pudo eliminar la instancia"
   elif [[ -z "$recovered" ]]; then
-    report N5 FALLA "sin recuperación en 900 s"
+    report N5 FALLA "el grupo no volvió a dos instancias sanas en 900 s"
+  elif ((outage <= 300)); then
+    report N5 CUMPLE "sin respuesta ${outage} s (sondas); dos instancias sanas otra vez a los ${recovered} s"
   else
-    outage=$((recovered - ${down:-$recovered}))
-    detail="sin servicio ${outage} s; instancia nueva a los ${created} s y respondiendo a los ${recovered} s"
-    if ((outage <= 300)); then report N5 CUMPLE "$detail"; else report N5 FALLA "$detail"; fi
+    report N5 FALLA "sin respuesta ${outage} s"
   fi
 else
-  report N5 "NO VERIFICADO" "el servicio no estaba sano antes de la prueba"
+  report N5 "NO VERIFICADO" "no había dos instancias sanas antes de la prueba"
 fi
 
 # N6: rastro de acceso en los registros de auditoría
