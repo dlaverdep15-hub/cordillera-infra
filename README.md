@@ -22,7 +22,9 @@ Requisitos: proyecto GCP nuevo, `gcloud`, `gh`, Terraform 1.11 o superior.
    Luego, en `bootstrap/`: `terraform init && terraform apply -var project_id=... -var infra_sub_prefix=... -var portal_sub_prefix=...`
 2. **Certificado.** `PROJECT_ID=... bash bootstrap/certificado.sh`
 3. **GitHub.** Variables del repositorio: `GCP_PROJECT_ID`, `WIF_PROVIDER`, `TF_STATE_BUCKET`, `SA_PLAN`, `SA_APPLY`, `SA_IMAGE` (son las salidas del arranque). Ambientes `test` (con revisor obligatorio) e `image`, ambos limitados a `main`. Protege `main`: PR obligatorio con una aprobación.
-4. **Imagen.** Ejecuta el workflow `imagen` y actualiza `instance_image` por PR.
+4. **Imagen.** La primera vez constrúyela desde tu equipo, porque el workflow `imagen` solo aparece cuando ya está en `main`:
+   `cd packer && packer init . && PKR_VAR_project_id=... packer build .`
+   (requiere `gcloud auth application-default login` y Ansible). Luego usa el workflow. En ambos casos, actualiza `instance_image` por PR.
 5. **Despliegue.** Al fusionar, `ci` planifica y espera la aprobación del ambiente `test`.
 6. **Lock files.** Descarga el artefacto `lock-files` de la primera ejecución y súbelo al repositorio.
 
