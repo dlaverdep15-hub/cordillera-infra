@@ -24,6 +24,15 @@ Todo corre en GitHub Actions; no hace falta clonar nada.
 Verificación: `subir` comprueba que sin certificado de cliente la conexión se rechaza, que con él `/health` responde 200 y que la entrada web responde. El certificado y la llave del cliente de prueba están en los secretos `cp-client-cert` y `cp-client-key`.
 
 
+Al terminar, `subir` ejecuta `validar`, que publica una tabla N1 a N8 (también se puede lanzar solo). Reemplaza la VM, así que hay una interrupción breve.
+
+## Gobierno de cambios
+
+- **Control definido:** nada llega a `main` sin pull request, comprobaciones en verde (especificación, calidad, seguridad y plan) y una aprobación de otra persona.
+- **Despliegue:** fusionar no crea recursos; `subir` se lanza a mano desde `main` y `destruir` exige escribir la confirmación.
+- **Excepción declarada:** este caso lo desarrolla una sola persona, así que no existe un segundo revisor. El administrador fusiona omitiendo la aprobación; el pull request, las comprobaciones y el historial quedan como rastro. N6 se cumple en auditoría, **no** en revisión por un par.
+- **Cómo se cierra en un equipo:** agregar un segundo revisor, activar la regla también para administradores y exigir aprobadores en los ambientes de GitHub.
+
 ## Trazabilidad
 
 | N | Requisito (OpenSpec) | Recurso | Verificación |
