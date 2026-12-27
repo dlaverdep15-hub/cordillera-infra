@@ -18,8 +18,8 @@ locals {
     plan-sa        = { sa = "plan", role = "roles/iam.serviceAccountViewer" }
     plan-registry  = { sa = "plan", role = "roles/artifactregistry.reader" }
     plan-iam       = { sa = "plan", role = "roles/iam.securityReviewer" }
-    plan-logging     = { sa = "plan", role = "roles/logging.viewer" }
-    apply-logging    = { sa = "apply", role = "roles/logging.configWriter" }
+    plan-logging   = { sa = "plan", role = "roles/logging.viewer" }
+    apply-logging  = { sa = "apply", role = "roles/logging.configWriter" }
     apply-compute  = { sa = "apply", role = "roles/compute.admin" }
     apply-storage  = { sa = "apply", role = "roles/storage.admin" }
     apply-sa       = { sa = "apply", role = "roles/iam.serviceAccountAdmin" }
