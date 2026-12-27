@@ -1,0 +1,38 @@
+name: imagen
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    environment: image
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.SA_IMAGE }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core==2.22.1
+      - uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789 # v3.4.0
+        with:
+          version: 1.16.3
+      - name: build
+        working-directory: packer
+        env:
+          PKR_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          packer init .
+          packer build -machine-readable . | tee build.log
+      - name: Publicar el nombre exacto de la imagen
+        run: |
+          name="$(grep -oE 'cp-server-[0-9]{12}' packer/build.log | tail -1)"
+          echo "Actualiza por PR: \`instance_image = \"$name\"\`" >> "$GITHUB_STEP_SUMMARY"
