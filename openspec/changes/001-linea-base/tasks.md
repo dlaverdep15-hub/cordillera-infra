@@ -19,8 +19,8 @@
 ## 4. Entrega
 
 - [x] 4.1 Workflows de calidad, seguridad, plan y apply. Verificar: enlace a una ejecución exitosa.
-- [ ] 4.2 Políticas Conftest y Checkov. Verificar: un cambio inseguro de prueba falla.
-- [ ] 4.3 Drift programado y destroy manual. Verificar: ejecución manual.
+- [x] 4.2 Políticas Conftest y Checkov. Verificar: un cambio inseguro de prueba falla. Comprobado: el escaneo lo bloqueó y el plan no corrió ([ejecución](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52222611476)).
+- [x] 4.3 Detección de drift y destroy, ambos manuales (la programación queda fuera). Verificar: ejecución manual. Comprobado: [drift](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52222980994) y [destruir](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52213722728).
 
 ## 5. Documentación
 
