@@ -1,6 +1,6 @@
 # Arquitectura
 
-![Arquitectura en Google Cloud: recorrido de una carga](arquitectura.png)
+![Arquitectura completa de la etapa 1 en Google Cloud](arquitectura.png)
 
 Colores: azul, tráfico; ámbar, el PDF; rosa, el rastro de auditoría.
 
