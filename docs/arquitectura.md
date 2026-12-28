@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado de la solución tras los cambios 001 a 007 de `openspec/`.
+Estado de la solución tras los cambios 001 a 010 de `openspec/`.
 
 ## Tráfico y datos
 
@@ -11,7 +11,7 @@ flowchart LR
   LBM --> BS[Backend y chequeo /health]
   LBW --> BS
   subgraph VPC[VPC privada]
-    VM[VM sin IP pública<br/>grupo administrado de 1<br/>:8080]
+    VM[VM sin IP pública<br/>grupo administrado de 2<br/>:8080]
   end
   BS -->|HTTP 8080, solo rangos del balanceador| VM
   OP[Operador] -->|IAP y OS Login| VM
@@ -32,12 +32,15 @@ flowchart LR
   S[Especificación OpenSpec] --> PR[Pull request]
   PR --> V[Validar SDD, calidad y seguridad]
   V --> PL[Plan y políticas]
-  PL --> R[Aprobación y fusión a main]
+  PL --> R[Aprobación por grupo y fusión a main]
   R --> U[subir, manual]
   U --> E[Ambiente en GCP]
+  E --> VA[validar: N1 a N8]
   E --> D[destruir, manual y con confirmación]
   U -.OIDC sin llaves.-> E
   E --- ST[(Estado remoto en GCS)]
 ```
 
 Un segundo ambiente se agrega con otro `.tfvars` y otro `.backend.hcl` en `terraform/environments/`, sin duplicar código.
+
+Quién aprueba los cambios y los despliegues: `gobierno.md`.
