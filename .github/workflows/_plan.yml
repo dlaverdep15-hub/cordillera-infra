@@ -52,6 +52,10 @@ jobs:
           APP_IMAGE: ${{ inputs.app_image }}
         run: |
           extra=()
+          # Sin una imagen de portal explícita (plan de un PR), se conserva la desplegada según el estado.
+          if [[ -z "$APP_IMAGE" ]]; then
+            APP_IMAGE="$(terraform -chdir=terraform show -json | jq -r '[.values.root_module.resources[]? | select(.address == "google_compute_instance_template.server") | .values.metadata["app-image"]][0] // ""')"
+          fi
           if [[ -n "$IMAGE" ]]; then extra+=(-var "instance_image=$IMAGE"); fi
           if [[ -n "$APP_IMAGE" ]]; then extra+=(-var "app_image=$APP_IMAGE"); fi
           set +e
