@@ -11,6 +11,17 @@ resource "google_storage_bucket" "receipts" {
     enabled = true
   }
 
+  lifecycle_rule {
+    condition {
+      age                   = var.archive_after_days
+      matches_storage_class = ["STANDARD"]
+    }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "COLDLINE"
+    }
+  }
+
   retention_policy {
     retention_period = var.retention_seconds
     is_locked        = var.lock_retention
