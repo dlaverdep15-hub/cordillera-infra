@@ -33,6 +33,26 @@ else
 fi
 show '```'
 
+show "## Cargas por usuario (registro de la aplicación)"
+show '```'
+if app="$(gcloud logging read "logName=\"projects/$PROJECT_ID/logs/cordillera-cargas\"" --project "$PROJECT_ID" --freshness=1d --limit=10 --format=json 2>/dev/null)" && [[ "$(jq length <<<"$app")" != "0" ]]; then
+  show "$(jq -r '.[] | "\(.timestamp)  usuario=\(.jsonPayload.usuario)  archivo=\(.jsonPayload.nombre_original | @json)  \(.jsonPayload.bytes) bytes\n    objeto=\(.jsonPayload.objeto)\n    sha256=\(.jsonPayload.sha256)"' <<<"$app")"
+else
+  show "NO VERIFICADO: aún no hay cargas registradas."
+fi
+show '```'
+
+show "## Cambios hechos por cuentas distintas del servidor"
+show '```'
+if manual="$(gcloud logging read "protoPayload.serviceName=\"storage.googleapis.com\" AND resource.labels.bucket_name=\"$bucket\" AND protoPayload.methodName:(\"delete\" OR \"update\" OR \"create\") AND NOT protoPayload.authenticationInfo.principalEmail:\"$name-server@\"" \
+  --project "$PROJECT_ID" --freshness=1d --limit=10 --format=json 2>/dev/null)" && [[ "$(jq length <<<"$manual")" != "0" ]]; then
+  # Las cuentas de personas se enmascaran: este registro es público.
+  show "$(jq -r '.[] | "\(.timestamp)  \(.protoPayload.methodName)  \(.protoPayload.authenticationInfo.principalEmail | if endswith("gserviceaccount.com") then . else .[:3] + "***@" + (split("@")[1]) end)  \(.protoPayload.resourceName | split("/objects/")[1] // .)"' <<<"$manual")"
+else
+  show "Sin cambios de otras cuentas en las últimas 24 horas."
+fi
+show '```'
+
 show "## Auditoría exportada al bucket (llega por lotes, puede tardar más de una hora)"
 show '```'
 found=""
@@ -41,4 +61,7 @@ if files="$(gcloud storage ls "gs://$audit/cloudaudit.googleapis.com/data_access
     jq -r "select(.protoPayload.methodName == \"storage.objects.create\" and (.protoPayload.resourceName | contains(\"/objects/comprobantes/\"))) | $fields" | tail -n 10)"
 fi
 show "${found:-NO VERIFICADO: todavía no hay un lote exportado con cargas.}"
+if app_files="$(gcloud storage ls "gs://$audit/cordillera-cargas/**" 2>/dev/null)"; then
+  show "Registros de usuario ya exportados: $(wc -l <<<"$app_files") archivo(s) en gs://$audit/cordillera-cargas/"
+fi
 show '```'
