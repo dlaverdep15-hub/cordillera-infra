@@ -1,10 +1,10 @@
 # Única entrada pública (N1): IP estática y certificado de Google sobre <ip>.nip.io.
 resource "google_compute_global_address" "browser" {
-  name  = "${local.name}-navegador"
+  name = "${local.name}-navegador"
 }
 
 resource "google_compute_managed_ssl_certificate" "browser" {
-  name  = "${local.name}-navegador"
+  name = "${local.name}-navegador"
   managed {
     domains = ["${replace(google_compute_global_address.browser.address, ".", "-")}.nip.io"]
   }
