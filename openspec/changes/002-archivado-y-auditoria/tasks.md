@@ -9,4 +9,4 @@
 
 ## 3. Evidencia
 
-- [ ] 3.1 El plan muestra solo los cambios de esta iteración. Verificar: revisar el plan del PR.
+- [x] 3.1 El plan muestra solo los cambios de esta iteración. Verificar: revisar el plan del PR. Comprobado en el plan del PR #20: 5 por crear, 1 por cambiar, 0 por destruir.
