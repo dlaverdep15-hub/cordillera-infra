@@ -33,10 +33,14 @@ resource "google_logging_project_sink" "storage_access" {
   name                   = "${local.name}-accesos-storage"
   destination            = "storage.googleapis.com/${google_storage_bucket.audit.name}"
   unique_writer_identity = true
-  filter = join(" AND ", [
-    "logName:\"cloudaudit.googleapis.com\"",
-    "protoPayload.serviceName=\"storage.googleapis.com\"",
-    "NOT resource.labels.bucket_name=\"${google_storage_bucket.audit.name}\"",
+  # Accesos al almacenamiento (GCP) y registro de cargas por usuario (aplicación).
+  filter = join(" OR ", [
+    "(${join(" AND ", [
+      "logName:\"cloudaudit.googleapis.com\"",
+      "protoPayload.serviceName=\"storage.googleapis.com\"",
+      "NOT resource.labels.bucket_name=\"${google_storage_bucket.audit.name}\"",
+    ])})",
+    "logName=\"projects/${var.project_id}/logs/cordillera-cargas\"",
   ])
 }
 
