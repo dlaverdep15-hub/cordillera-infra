@@ -10,10 +10,3 @@ Con el portal desplegado, el sistema SHALL ofrecer una URL HTTPS pública con ce
 #### Scenario: Sin sesión
 - **WHEN** alguien pide `/` sin haber ingresado
 - **THEN** es redirigido a `/login`
-
-### Requirement: Entrada entre sistemas intacta
-La entrada `pipelaverde.platfform.loc` MUST seguir exigiendo certificado de cliente.
-
-#### Scenario: Sin certificado
-- **WHEN** un sistema llama sin certificado
-- **THEN** la conexión se rechaza

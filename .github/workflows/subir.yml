@@ -1,6 +1,6 @@
 name: subir
 # checkov:skip=CKV_GHA_7:La entrada solo elige la rama pública del portal que se construye
-# Crea el ambiente a demanda: certificados, imagen si falta, plan, políticas, apply y prueba de mTLS.
+# Crea el ambiente a demanda: imagen si falta, plan, políticas, apply, prueba de acceso y validación.
 on:
   workflow_dispatch:
     inputs:
@@ -94,26 +94,7 @@ jobs:
           provider: ${{ secrets.WIF_PROVIDER }}
           service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
-      - name: Sin certificado se rechaza, con certificado responde 200
-        run: |
-          umask 077
-          dir="$(mktemp -d)"
-          trap 'rm -rf "$dir"' EXIT
-          for s in cp-tls-cert cp-client-cert cp-client-key; do
-            gcloud secrets versions access latest --project "$PROJECT_ID" --secret "$s" > "$dir/$s.pem"
-          done
-          ip="$(gcloud compute addresses describe cp-test --global --project "$PROJECT_ID" --format='value(address)')"
-          domain=pipelaverde.platfform.loc
-          call=(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --cacert "$dir/cp-tls-cert.pem" --resolve "$domain:443:$ip" "https://$domain/health")
-          for _ in $(seq 60); do
-            code="$("${call[@]}" --cert "$dir/cp-client-cert.pem" --key "$dir/cp-client-key.pem" || true)"
-            [[ "$code" == "200" ]] && break
-            sleep 20
-          done
-          if [[ "$code" != "200" ]]; then echo "::error::Con certificado respondió $code"; exit 1; fi
-          if "${call[@]}" >/dev/null 2>&1; then echo "::error::Aceptó una conexión sin certificado"; exit 1; fi
-          echo "mTLS verificado. IP: $ip" >> "$GITHUB_STEP_SUMMARY"
-      - name: El portal responde en un navegador (certificado público)
+      - name: La entrada responde por HTTPS
         run: |
           ip="$(gcloud compute addresses describe cp-test-navegador --global --project "$PROJECT_ID" --format='value(address)')"
           url="https://${ip//./-}.nip.io"
@@ -125,7 +106,7 @@ jobs:
           done
           if [[ "$code" != "200" ]]; then echo "::error::$url/login respondió $code (¿certificado aún en emisión?)"; exit 1; fi
           {
-            echo "## Portal listo: $url"
+            echo "## Listo: $url"
             echo "Usuario: demo. Contraseña: gcloud secrets versions access latest --secret cp-portal-demo-password --project $PROJECT_ID"
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -29,7 +29,7 @@ jobs:
         env:
           SA: ${{ secrets.WIF_SERVICE_ACCOUNT }}
         run: |
-          need='serviceusage.services.enable storage.buckets.create compute.networks.create compute.instances.create iam.serviceAccounts.create iam.serviceAccounts.actAs resourcemanager.projects.setIamPolicy secretmanager.secrets.create secretmanager.versions.add artifactregistry.repositories.create logging.sinks.create iap.tunnelInstances.accessViaIAP certificatemanager.trustconfigs.create networksecurity.serverTlsPolicies.create'
+          need='serviceusage.services.enable storage.buckets.create compute.networks.create compute.instances.create iam.serviceAccounts.create iam.serviceAccounts.actAs resourcemanager.projects.setIamPolicy secretmanager.secrets.create secretmanager.versions.add artifactregistry.repositories.create logging.sinks.create iap.tunnelInstances.accessViaIAP'
           body="$(jq -nc --arg n "$need" '{permissions: ($n | split(" "))}')"
           got="$(curl -sS -X POST "https://cloudresourcemanager.googleapis.com/v1/projects/$PROJECT_ID:testIamPermissions" \
             -H "Authorization: Bearer $(gcloud auth print-access-token)" -H 'Content-Type: application/json' -d "$body")"
@@ -62,10 +62,6 @@ jobs:
           curl -sS --fail-with-body -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H 'Content-Length: 0' \
             "https://serviceusage.googleapis.com/v1beta1/projects/$PROJECT_ID/services/logging.googleapis.com:generateServiceIdentity"
           sleep 30
-      - name: Certificado autofirmado (crea si falta y valida)
-        run: |
-          bash bootstrap/certificado.sh
-          bash bootstrap/certificado-cliente.sh
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"

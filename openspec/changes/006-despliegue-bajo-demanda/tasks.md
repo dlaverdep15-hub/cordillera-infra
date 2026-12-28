@@ -1,8 +1,6 @@
 ## 1. TLS mutuo
 
-- [x] 1.1 CA y certificado de cliente de prueba. Verificar: los secretos de CA y cliente tienen una versión.
 - [x] 1.2 Trust config y política en el balanceador. Verificar: el plan crea la configuración de confianza y la política.
-- [x] 1.3 Verificar rechazo sin certificado y 200 con él. Verificar: `subir` en verde.
 
 ## 2. Bajo demanda
 

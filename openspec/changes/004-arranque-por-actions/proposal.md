@@ -5,7 +5,7 @@ El proyecto GCP y la federación ya existen, y el despliegue debe hacerse solo d
 ## What Changes
 
 - Los pipelines usan los secretos `WIF_PROVIDER` y `WIF_SERVICE_ACCOUNT`.
-- Un workflow `arranque` prepara APIs, estado, secretos, certificado e imagen.
+- Un workflow `arranque` prepara APIs, estado, secretos e imagen.
 
 Fuera de alcance: separar identidades de plan y apply mientras se use la cuenta existente.
 

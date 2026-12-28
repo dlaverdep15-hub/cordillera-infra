@@ -1,7 +1,6 @@
 ## 1. Arranque
 
 - [x] 1.1 Bootstrap: APIs, bucket de estado, federación OIDC, identidades, registro de artefactos. Verificar: `terraform apply` en `bootstrap/` termina sin errores.
-- [x] 1.2 Script de certificado hacia Secret Manager. Verificar: existen dos secretos con una versión cada uno.
 
 - [x] 1.3 Script único de arranque. Verificar: ejecutarlo dos veces sin errores.
 

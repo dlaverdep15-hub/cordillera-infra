@@ -94,16 +94,6 @@ resource "google_storage_bucket_iam_member" "state_plan" {
   member = "serviceAccount:${google_service_account.ci["plan"].email}"
 }
 
-resource "google_secret_manager_secret_iam_member" "tls" {
-  for_each = {
-    for t in setproduct(["cp-tls-cert", "cp-tls-key"], ["plan", "apply"], ["secretAccessor", "viewer"]) :
-    "${t[0]}-${t[1]}-${t[2]}" => { secret = t[0], sa = t[1], role = t[2] } if var.create_ci_identities
-  }
-  secret_id = google_secret_manager_secret.tls[each.value.secret].id
-  role      = "roles/secretmanager.${each.value.role}"
-  member    = "serviceAccount:${google_service_account.ci[each.value.sa].email}"
-}
-
 resource "google_artifact_registry_repository_iam_member" "portal_push" {
   count = var.create_ci_identities ? 1 : 0
 

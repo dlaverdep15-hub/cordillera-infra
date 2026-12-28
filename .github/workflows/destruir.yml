@@ -80,7 +80,7 @@ jobs:
         run: |
           gcloud compute images list --project "$PROJECT_ID" --no-standard-images --filter='name~^cp-server-' --format='value(name)' |
             while read -r image; do gcloud compute images delete "$image" --project "$PROJECT_ID" --quiet; done
-          for s in cp-tls-cert cp-tls-key cp-client-ca-cert cp-client-cert cp-client-key cp-portal-users cp-portal-session-key cp-portal-demo-password; do
+          for s in cp-portal-users cp-portal-session-key cp-portal-demo-password; do
             if gcloud secrets describe "$s" --project "$PROJECT_ID" >/dev/null 2>&1; then
               gcloud secrets delete "$s" --project "$PROJECT_ID" --quiet
             fi
