@@ -88,7 +88,7 @@ Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retenció
 
 ## Evidencia del plan
 
-[Ejecución reciente con el plan exitoso](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52188254650).
+[Ejecución reciente con el plan exitoso](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52204335766).
 
 ## Iteraciones
 
