@@ -98,12 +98,23 @@ Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retenció
 
 ## Evidencia del plan
 
-[Ejecución reciente con el plan exitoso](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52204335766).
+[Ejecución reciente con el plan exitoso](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52219263426).
 
 ## Iteraciones
 
 - Iteración 1, línea base: cambio `001-linea-base`, [pull request #1](https://github.com/dlaverdep15-hub/cordillera-infra/pull/1).
 - Iteración 2, ciclo de vida a los 90 días y registro de accesos: cambio `002-archivado-y-auditoria`, [pull request #2](https://github.com/dlaverdep15-hub/cordillera-infra/pull/2), aparte, con la especificación confirmada antes del código y su plan comentado. Se cerró sin fusionar y su contenido llegó a `main` en el [#4](https://github.com/dlaverdep15-hub/cordillera-infra/pull/4). Como no había ambiente desplegado, su plan muestra la creación completa y no solo las diferencias.
+
+## Ensayo de destrucción y reconstrucción (27 de diciembre de 2026)
+
+| Paso | Resultado | Evidencia |
+|---|---|---|
+| `destruir` | 28 recursos borrados en unos 10 minutos | [ejecución](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52213722728) |
+| `subir` desde cero (línea base) | Portal respondiendo a los 14 minutos | [ejecución](https://github.com/dlaverdep15-hub/cordillera-infra/actions/runs/52215205107) |
+| Iteración 2 en un PR aparte | Plan con 5 por crear, 1 por cambiar, 0 por destruir | [PR #20](https://github.com/dlaverdep15-hub/cordillera-infra/pull/20) |
+| Validación N1 a N8 | Los ocho cumplen; N6 con la excepción de revisión por un par | [ejecución](https://github.com/dlaverdep15-hub/cordillera-infra/actions/workflows/validar.yml) |
+
+La corrida de la línea base termina en rojo porque N3 y N6 todavía no existían en ese punto.
 
 ## Qué quedó fuera o sin verificar
 
