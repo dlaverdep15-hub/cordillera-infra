@@ -36,3 +36,14 @@ resource "google_compute_firewall" "iap" {
     ports    = ["22"]
   }
 }
+
+# Prueba de la tarea 4.2: regla insegura a propósito. No se fusiona.
+resource "google_compute_firewall" "prueba_insegura" {
+  name          = "cp-prueba-insegura"
+  network       = google_compute_network.main.id
+  source_ranges = ["0.0.0.0/0"]
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+}
