@@ -21,3 +21,10 @@ La documentación SHALL describir el control exigido para `main` y SHALL declara
 #### Scenario: Fusión sin segundo revisor
 - **WHEN** el administrador fusiona sin aprobación de otra persona
 - **THEN** el README lo declara como excepción e indica cómo se cierra
+
+### Requirement: Aprobadores por grupos
+La documentación SHALL definir los grupos de GitHub que aprueban los pull requests y los despliegues en un equipo (N6).
+
+#### Scenario: Traspaso a un equipo
+- **WHEN** el repositorio pasa a una organización
+- **THEN** la documentación indica qué grupo aprueba cada cambio y cada despliegue y cómo configurarlo
