@@ -35,7 +35,7 @@ show '```'
 
 show "## Cargas por usuario (registro de la aplicación)"
 show '```'
-if app="$(gcloud logging read "logName=\"projects/$PROJECT_ID/logs/cordillera-cargas\"" --project "$PROJECT_ID" --freshness=1d --limit=10 --format=json 2>/dev/null)" && [[ "$(jq length <<<"$app")" != "0" ]]; then
+if app="$(gcloud logging read "logName=\"projects/$PROJECT_ID/logs/cordillera-cargas\" AND jsonPayload.usuario:*" --project "$PROJECT_ID" --freshness=1d --limit=10 --format=json 2>/dev/null)" && [[ "$(jq length <<<"$app")" != "0" ]]; then
   show "$(jq -r '.[] | "\(.timestamp)  usuario=\(.jsonPayload.usuario)  archivo=\(.jsonPayload.nombre_original | @json)  \(.jsonPayload.bytes) bytes\n    objeto=\(.jsonPayload.objeto)\n    sha256=\(.jsonPayload.sha256)"' <<<"$app")"
 else
   show "NO VERIFICADO: aún no hay cargas registradas."
