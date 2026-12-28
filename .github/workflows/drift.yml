@@ -29,6 +29,8 @@ jobs:
           -backend-config=environments/test.backend.hcl
           -backend-config="bucket=${{ env.TF_STATE_BUCKET }}"
       - name: Falla si la nube difiere del repositorio
-        run: >-
-          terraform -chdir=terraform plan -input=false -lock=false -detailed-exitcode
-          -var-file=environments/test.tfvars
+        run: |
+          # La imagen del portal la fija "subir"; aquí se toma la desplegada según el estado.
+          APP_IMAGE="$(terraform -chdir=terraform show -json | jq -r '[.values.root_module.resources[]? | select(.address == "google_compute_instance_template.server") | .values.metadata["app-image"]][0] // ""')"
+          terraform -chdir=terraform plan -input=false -lock=false -detailed-exitcode \
+            -var-file=environments/test.tfvars -var "app_image=$APP_IMAGE"
