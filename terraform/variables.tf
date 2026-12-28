@@ -42,14 +42,6 @@ variable "lock_retention" {
   type        = bool
   default     = false
 }
-variable "archive_after_days" {
-  type    = number
-  default = 90
-}
-variable "audit_retention_seconds" {
-  type    = number
-  default = 31536000 # 1 año
-}
 
 locals {
   name = "cp-${var.env}"

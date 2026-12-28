@@ -32,7 +32,7 @@ resource "google_compute_instance_template" "server" {
     block-project-ssh-keys = "TRUE"
     receipts-bucket        = google_storage_bucket.receipts.name
     app-image              = var.app_image
-    audit-bucket           = google_storage_bucket.audit.name
+    audit-bucket           = "${var.project_id}-${local.name}-auditoria"
   }
 
   lifecycle {
