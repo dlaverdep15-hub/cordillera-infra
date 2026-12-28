@@ -5,7 +5,7 @@
 ## 2. Auditoría
 
 - [x] 2.1 Permisos de logging en el arranque. Verificar: el plan no falla por permisos.
-- [ ] 2.2 Audit config, bucket de auditoría y sink. Verificar: descargar un objeto y encontrar el registro.
+- [x] 2.2 Audit config, bucket de auditoría y sink. Verificar: descargar un objeto y encontrar el registro.
 
 ## 3. Evidencia
 

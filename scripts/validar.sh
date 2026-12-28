@@ -81,6 +81,8 @@ healthy() {
     jq '[.[].status.healthStatus[]? | select(.healthState == "HEALTHY")] | length'
 }
 vm_id() { g compute instances describe "$vm" --zone "$zone" --format='value(id)' 2>/dev/null || true; }
+# Tras un despliegue puede haber un reemplazo en curso: se espera a que el grupo termine.
+g compute instance-groups managed wait-until "$name" --stable --zone "$zone" --timeout=600 >/dev/null 2>&1 || true
 for _ in $(seq 60); do
   [[ "$(healthy)" == "2" ]] && break
   sleep 10
