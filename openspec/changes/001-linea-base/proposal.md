@@ -8,7 +8,7 @@ Cordillera Pagos (empresa ficticia) necesita reconstruir en la nube el servicio 
 - Bucket de comprobantes con retención de 5 años, versionado y sin acceso público.
 - MIG zonal de tamaño 1 sobre una imagen dorada (Packer + Ansible) con autoreparación.
 - Servidor de referencia con `/health` en el puerto 8080, reemplazable por el software del proveedor.
-- Arranque (bootstrap) del estado remoto, identidades OIDC, certificado y registro de artefactos.
+- Arranque (bootstrap) del estado remoto, identidades OIDC y registro de artefactos.
 - Pipelines reutilizables de calidad, seguridad, plan y apply.
 
 Fuera de alcance de esta iteración: archivado de comprobantes antiguos y registro de accesos (iteración 2).

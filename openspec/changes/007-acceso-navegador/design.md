@@ -1,10 +1,10 @@
 ## Context
 
-Un navegador solo confía en certificados de autoridades públicas, que no emiten para `.loc`.
+Un navegador solo confía en certificados de autoridades públicas, y no se entregó un dominio propio.
 
 ## Decisions
 
-- Segunda IP, proxy y certificado administrado sobre el mismo backend. La VM sigue sin IP pública (N2).
+- IP estática, proxy y certificado administrado sobre el mismo backend. La VM sigue sin IP pública (N2).
 - La regla existe solo si hay portal, que exige sesión en todo salvo `/health` y `/login`.
 - Contraseña de demostración generada al azar y guardada en Secret Manager; nunca en el repositorio ni en el registro.
 
