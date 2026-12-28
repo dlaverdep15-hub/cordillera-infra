@@ -34,6 +34,16 @@ Una sola: `https://<ip-con-guiones>.nip.io` (salida `url`), con IP estática y c
 
 Para consultar quién cargó un archivo: el registro de auditoría guarda la cuenta de la VM, y el usuario del portal queda en el metadato `subido_por` del objeto.
 
+## Cómo agregar un segundo ambiente
+
+El código de Terraform es el mismo; cambian los valores. La variable `env` ya admite `test` y `prod`, y los nombres de recursos salen de ella (`cp-<env>`).
+
+1. Un proyecto GCP propio para `prod`, preparado con el mismo arranque.
+2. Agregar `terraform/environments/prod.tfvars` y `prod.backend.hcl` (prefijo de estado propio).
+3. Llamar a `_plan.yml` y `_apply.yml` con `environment: prod`; la concurrencia ya es por ambiente.
+
+Pendiente: `subir`, `validar` y `destruir` apuntan hoy a `test` y habría que convertir el ambiente en un parámetro de entrada.
+
 ## Gobierno de cambios
 
 - Nada llega a `main` sin pull request y comprobaciones en verde (especificación, calidad, seguridad y plan).
