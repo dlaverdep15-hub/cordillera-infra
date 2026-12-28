@@ -10,7 +10,7 @@ Supuestos (huecos del enunciado):
 | S2 | PDF promedio de 200 KB; menos de 60 GB nuevos al mes |
 | S3 | Egreso menor a 20 GB al mes |
 | S4 | No se tolera perder comprobantes ya confirmados; la caché local sí es desechable |
-| S5 | No se entregan dominio ni certificado: certificado autofirmado para un dominio `.internal` |
+| S5 | No se entregan dominio ni certificado: certificado autofirmado para un dominio `pipelaverde.platfform.loc`, que no está publicado en DNS |
 
 ## Goals / Non-Goals
 

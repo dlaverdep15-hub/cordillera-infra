@@ -8,14 +8,14 @@
 ## 2. Imagen del servidor
 
 - [x] 2.1 Rol Ansible con servidor nativo `/health`, FUSE de solo lectura y soporte opcional de contenedor. Verificar: `ansible-lint` sin errores.
-- [ ] 2.2 Plantilla Packer. Verificar: el workflow publica una imagen y la VM arranca.
+- [x] 2.2 Plantilla Packer. Verificar: el workflow publica una imagen y la VM arranca.
 
 ## 3. Infraestructura
 
 - [x] 3.1 Red y firewall. Verificar: política Conftest de 8080 y 22.
 - [x] 3.2 Bucket de comprobantes e IAM. Verificar: `terraform test` de retención y roles.
-- [ ] 3.3 Plantilla, MIG y autoreparación. Verificar: borrar la VM y cronometrar (≤ 5 min).
-- [ ] 3.4 Balanceador y TLS. Verificar: `curl -k https://<ip>/health` devuelve 200.
+- [x] 3.3 Plantilla, MIG y autoreparación. Verificar: borrar la VM y cronometrar (≤ 5 min).
+- [x] 3.4 Balanceador y TLS. Verificar: `curl -k https://<ip>/health` devuelve 200.
 
 ## 4. Entrega
 
