@@ -2,6 +2,8 @@
 
 Empresa y datos ficticios. Especificación en `openspec/`, diagrama en `docs/arquitectura.md`, gobierno en `docs/gobierno.md`.
 
+![Arquitectura](docs/arquitectura.png)
+
 ## Estructura
 
 | Carpeta | Contenido |

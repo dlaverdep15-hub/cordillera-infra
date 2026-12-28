@@ -1,5 +1,9 @@
 # Arquitectura
 
+![Arquitectura en Google Cloud: recorrido de una carga](arquitectura.png)
+
+Colores: azul, tráfico; ámbar, el PDF; rosa, el rastro de auditoría.
+
 Estado de la solución tras los cambios 001 a 010 de `openspec/`.
 
 ## Tráfico y datos
