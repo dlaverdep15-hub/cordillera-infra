@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crea el proyecto, la federación OIDC, el certificado y las variables de GitHub.
+# Crea el proyecto, la federación OIDC y las variables de GitHub.
 # Se puede ejecutar varias veces. Uso:
 #   PROJECT_ID=mi-proyecto BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX bash bootstrap/arranque.sh
 set -euo pipefail
@@ -40,11 +40,6 @@ terraform -chdir="$here" apply \
   -var "project_id=$PROJECT_ID" \
   -var "infra_sub_prefix=$(sub_prefix "$INFRA_REPO")" \
   -var "portal_sub_prefix=$(sub_prefix "$PORTAL_REPO")"
-
-echo "== Certificado"
-if [[ -z "$(gcloud secrets versions list cp-tls-key --project "$PROJECT_ID" --format='value(name)')" ]]; then
-  PROJECT_ID="$PROJECT_ID" bash "$here/certificado.sh"
-fi
 
 echo "== Variables de GitHub (no son secretos)"
 out() { terraform -chdir="$here" output -raw "$1"; }

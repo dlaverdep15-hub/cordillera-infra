@@ -42,12 +42,6 @@ variable "lock_retention" {
   type        = bool
   default     = false
 }
-variable "tls_secret_version" {
-  description = "Subir al rotar el certificado"
-  type        = number
-  default     = 1
-}
-
 variable "archive_after_days" {
   type    = number
   default = 90

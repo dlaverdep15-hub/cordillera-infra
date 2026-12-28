@@ -21,21 +21,16 @@ Todo corre en GitHub Actions; no hace falta clonar nada.
 
 1. Una vez: federación OIDC y los secretos `WIF_PROVIDER` y `WIF_SERVICE_ACCOUNT` en el repositorio.
 2. Cada pull request valida la especificación, revisa calidad y seguridad, y publica el plan.
-3. Actions → `subir`, desde `main`: prepara APIs, estado y certificados, construye la imagen si falta, aplica y prueba. Fusionar no crea recursos.
+3. Actions → `subir`, desde `main`: prepara APIs, estado y secretos, construye la imagen si falta, aplica y prueba. Fusionar no crea recursos.
 
-Verificación: `subir` comprueba que sin certificado de cliente la conexión se rechaza, que con él `/health` responde 200 y que la entrada web responde. El certificado y la llave del cliente de prueba están en los secretos `cp-client-cert` y `cp-client-key`.
+Verificación: `subir` espera a que `/login` responda 200 por HTTPS y luego ejecuta `validar`.
 
 
 Al terminar, `subir` ejecuta `validar`, que publica una tabla N1 a N8 (también se puede lanzar solo). Elimina una de las dos VM para medir la recuperación. El flujo `evidencia` muestra los comprobantes cargados y su registro de auditoría.
 
-## Direcciones de acceso
+## Dirección de acceso
 
-| Entrada | Dirección | Para qué |
-|---|---|---|
-| Comercios (mTLS) | `https://pipelaverde.platfform.loc` sobre la IP de salida `url` | Exige certificado de cliente; certificado autofirmado |
-| Navegador | `https://<ip-con-guiones>.nip.io` (salida `browser_url`) | Demostración del portal; certificado público de Google |
-
-`.loc` no existe en el DNS público, así que el dominio solo se resuelve con una entrada local (`curl --resolve pipelaverde.platfform.loc:443:<ip>`). Por eso el navegador entra por `nip.io`. Con un dominio propio se publica un registro A y ambas entradas pueden unificarse.
+Una sola: `https://<ip-con-guiones>.nip.io` (salida `url`), con IP estática y certificado público de Google. No se entregó un dominio; con uno propio se publica un registro A y se cambia el certificado.
 
 Para consultar quién cargó un archivo: el registro de auditoría guarda la cuenta de la VM, y el usuario del portal queda en el metadato `subido_por` del objeto.
 
@@ -66,7 +61,7 @@ Para consultar quién cargó un archivo: el registro de auditoría guarda la cue
 | S2 | PDF promedio de 200 KB; menos de 60 GB nuevos al mes |
 | S3 | Egreso menor a 20 GB al mes |
 | S4 | No se tolera perder comprobantes confirmados; la caché local es desechable |
-| S5 | No se entregan dominio ni certificado: autofirmado para `pipelaverde.platfform.loc` |
+| S5 | No se entregan dominio ni certificado: certificado público de Google sobre `<ip>.nip.io` |
 
 Las decisiones de diseño están en `openspec/changes/*/design.md`.
 
@@ -89,7 +84,7 @@ Es una estimación manual; confírmala con la calculadora de precios antes de en
 
 ## Destrucción
 
-Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retención sin candado, borra los datos de prueba y destruye el ambiente. Conserva el estado y la federación; imágenes y certificados solo se borran si se marca la casilla.
+Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retención sin candado, borra los datos de prueba y destruye el ambiente. Conserva el estado y la federación; imágenes y secretos solo se borran si se marca la casilla.
 
 ## Evidencia del plan
 
@@ -104,7 +99,6 @@ Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retenció
 
 - Segunda persona revisora y aprobación de despliegues (ver gobierno).
 - El pipeline usa una sola cuenta de servicio para plan y aplicación.
-- El portal de navegador usa una segunda dirección, además de la de los comercios (N1).
 - Las dos VM están en la misma zona: no cubre la caída de una zona.
 - WAF, CMEK, estimación de costo en el PR (Infracost) y drift programado.
 

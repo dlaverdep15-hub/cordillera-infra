@@ -10,10 +10,8 @@ Estado de la solución tras los cambios 001 a 010 de `openspec/`.
 
 ```mermaid
 flowchart LR
-  M[Sistema del comercio<br/>con certificado de cliente] -->|HTTPS 443, mTLS| LBM[Entrada mTLS<br/>IP estática<br/>pipelaverde.platfform.loc]
-  P[Persona en un navegador] -->|HTTPS 443| LBW[Entrada web<br/>IP propia, certificado de Google<br/>solo con el portal]
-  LBM --> BS[Backend y chequeo /health]
-  LBW --> BS
+  P[Comercio en un navegador] -->|HTTPS 443| LBW[Balanceador<br/>IP estática y certificado de Google]
+  LBW --> BS[Backend y chequeo /health]
   subgraph VPC[VPC privada]
     VM[VM sin IP pública<br/>grupo administrado de 2<br/>:8080]
   end
@@ -24,8 +22,7 @@ flowchart LR
   SINK --> A[(Bucket de auditoría)]
   A -->|solo lectura en /auditoria-pipe| VM
   B -->|solo lectura en /app-pipe| VM
-  SM[Secret Manager] -.certificados al aplicar.-> LBM
-  SM -.credenciales del portal.-> VM
+  SM[Secret Manager] -.credenciales del portal.-> VM
   AR[Artifact Registry] -.imagen del portal, opcional.-> VM
 ```
 

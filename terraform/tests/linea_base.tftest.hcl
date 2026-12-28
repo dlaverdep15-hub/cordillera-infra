@@ -1,8 +1,4 @@
-mock_provider "google" {
-  mock_ephemeral "google_secret_manager_secret_version" {
-    defaults = { secret_data = "x" }
-  }
-}
+mock_provider "google" {}
 
 variables {
   project_id     = "proyecto-de-prueba"
@@ -48,20 +44,11 @@ run "imagen_por_familia_rechazada" {
   expect_failures = [var.instance_image]
 }
 
-run "tls_mutuo" {
+run "entrada_unica" {
   command = plan
 
   assert {
-    condition     = google_network_security_server_tls_policy.mtls.mtls_policy[0].client_validation_mode == "REJECT_INVALID"
-    error_message = "El balanceador debe rechazar clientes sin certificado válido (N2)."
-  }
-}
-
-run "navegador_solo_con_portal" {
-  command = plan
-
-  assert {
-    condition     = length(google_compute_global_forwarding_rule.browser) == 0
-    error_message = "Sin portal no hay entrada sin certificado de cliente."
+    condition     = google_compute_global_forwarding_rule.browser.port_range == "443"
+    error_message = "La única entrada es HTTPS (N1)."
   }
 }
