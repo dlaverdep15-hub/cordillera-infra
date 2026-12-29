@@ -84,7 +84,7 @@ Las decisiones de diseño están en `openspec/changes/*/design.md`.
 | Disco, almacenamiento, logs, secretos, registro | 5 a 20 |
 | **Total** | **~103 a 118** (límite: 150) |
 
-Es una estimación manual; confírmala con la calculadora de precios antes de entregar.
+Es una estimación manual con precios de lista; no se calculó con una herramienta en el pipeline.
 
 ## Decisiones que conviene conocer
 
