@@ -84,7 +84,7 @@ Las decisiones de diseño están en `openspec/changes/*/design.md`.
 | Disco, almacenamiento, logs, secretos, registro | 5 a 20 |
 | **Total** | **~103 a 118** (límite: 150) |
 
-Es una estimación manual; confírmala con la calculadora de precios antes de entregar.
+Es una estimación manual con precios de lista; no se calculó con una herramienta en el pipeline.
 
 ## Decisiones que conviene conocer
 
@@ -103,7 +103,7 @@ Actions → `destruir`, desde `main`, escribiendo `DESTRUIR`. Quita la retenció
 ## Iteraciones
 
 - Iteración 1, línea base: cambio `001-linea-base`, [pull request #1](https://github.com/dlaverdep15-hub/cordillera-infra/pull/1).
-- Iteración 2, ciclo de vida a los 90 días y registro de accesos: cambio `002-archivado-y-auditoria`, [pull request #2](https://github.com/dlaverdep15-hub/cordillera-infra/pull/2), aparte, con la especificación confirmada antes del código y su plan comentado. Se cerró sin fusionar y su contenido llegó a `main` en el [#4](https://github.com/dlaverdep15-hub/cordillera-infra/pull/4). Como no había ambiente desplegado, su plan muestra la creación completa y no solo las diferencias.
+- Iteración 2, ciclo de vida a los 90 días y registro de accesos: cambio `002-archivado-y-auditoria`, [pull request #2](https://github.com/dlaverdep15-hub/cordillera-infra/pull/2), aparte, con la especificación confirmada antes del código y su plan comentado. Se cerró sin fusionar y su contenido llegó a `main` en el [#4](https://github.com/dlaverdep15-hub/cordillera-infra/pull/4). Como no había ambiente desplegado, su plan muestra la creación completa y no solo las diferencias. Por eso el cambio se repitió sobre el ambiente ya desplegado, en el [#20](https://github.com/dlaverdep15-hub/cordillera-infra/pull/20): ese plan muestra solo las diferencias y es el que vale como iteración 2.
 
 ## Ensayo de destrucción y reconstrucción (27 de diciembre de 2026)
 
